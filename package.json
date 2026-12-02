@@ -6,7 +6,8 @@
   "license": "MIT",
   "scripts": {
     "lint": "eslint .",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "emoji-data": "node scripts/build-emoji-data.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
