@@ -35,7 +35,12 @@ export default [
     languageOptions: { globals: { studio: 'readonly' } },
   },
   {
-    files: ['shared/**/*.js', 'content/studio.js'],
+    // Same for popup/emoji-picker.js, just before popup.js.
+    files: ['popup/popup.js'],
+    languageOptions: { globals: { emojiPicker: 'readonly' } },
+  },
+  {
+    files: ['shared/**/*.js', 'content/studio.js', 'popup/emoji-picker.js'],
     rules: { 'no-unused-vars': ['error', { vars: 'local' }] },
   },
   {

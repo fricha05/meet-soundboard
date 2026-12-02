@@ -12,9 +12,10 @@ const BUILTIN_SOUNDS = [
 
 // `names` (renames) and `volumes` (per-sound level, 1 = unchanged) are keyed by sound id,
 // for built-in and imported sounds alike. `debug` turns on the [Meet Soundboard] traces in the Meet console.
-// `studioOff` switches Meet's Studio sound off while sounds play (see content/studio.js).
+// `studioOff` switches Meet's Studio sound off while sounds play, then always back on (see content/studio.js).
+// `emojiTone` is the skin tone last chosen in the emoji palette, 0 (yellow) to 5.
 const DEFAULT_SETTINGS = {
-  volume: 0.8, monitor: true, studioOff: false, debug: false, sounds: [], names: {}, volumes: {},
+  volume: 0.8, monitor: true, studioOff: false, debug: false, sounds: [], names: {}, volumes: {}, emojiTone: 0,
 };
 
 function soundVolume(settings, id) {

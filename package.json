@@ -1,12 +1,13 @@
 {
   "name": "meet-soundboard",
-  "version": "1.0.0",
+  "version": "1.6.7",
   "private": true,
   "description": "Dev tooling only: the extension itself has no dependencies.",
   "license": "MIT",
   "scripts": {
     "lint": "eslint .",
-    "package": "node scripts/package.mjs"
+    "package": "node scripts/package.mjs",
+    "emoji-data": "node scripts/build-emoji-data.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
