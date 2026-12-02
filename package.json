@@ -1,6 +1,6 @@
 {
   "name": "meet-soundboard",
-  "version": "1.0.0",
+  "version": "1.6.7",
   "private": true,
   "description": "Dev tooling only: the extension itself has no dependencies.",
   "license": "MIT",

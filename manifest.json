@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Meet Soundboard",
-  "version": "1.0.0",
+  "version": "1.6.7",
   "description": "Envoie des sons dans ton micro pendant un appel Google Meet.",
   "minimum_chrome_version": "111",
   "permissions": [
