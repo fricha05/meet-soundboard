@@ -1,14 +1,18 @@
 // Turns Meet's "Studio sound" off while sounds play: it runs on Google's servers and filters out
 // anything that is not speech, applause included. Meet exposes no API for it, so this drives the
 // settings dialog itself (More options → Settings → Audio), hidden from the user while it works.
+// Once the sounds end it is always turned back on, even if it was off before they started.
 const studio = (() => {
   // Icon ligatures and jsname are the same in every language, labels are not.
   const MORE_OPTIONS = 'button[jsname="NakZHc"]';
   const STUDIO_LABEL = /st[uú]dio|noise|bruit/i;
   const RESTORE_DELAY = 800;
+  const RETRY_DELAY = 1500;
+  const TOAST_ID = 'meet-soundboard-toast';
 
   let queue = Promise.resolve();
-  let switchedOff = false;
+  let isOff = false;
+  let restorePending = false;
   let restoreTimer = null;
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -25,13 +29,14 @@ const studio = (() => {
   // Meet renders its menus and dialogs in children of <body> next to the app: hide all of those.
   function hideOverlays() {
     const style = document.createElement('style');
-    style.textContent = `body > :not(:has(${MORE_OPTIONS})) { opacity: 0 !important; }`;
+    style.textContent = `body > :not(:has(${MORE_OPTIONS})):not(#${TOAST_ID}) { opacity: 0 !important; }`;
     document.head.append(style);
     // Let the closing animation finish unseen before showing them again.
     return () => setTimeout(() => style.remove(), 400);
   }
 
   // Calls `change(switchEl)` with the Studio sound switch, then closes the dialog.
+  // Resolves to what `change` resolved to, or false when the switch could not be reached.
   async function withSwitch(change) {
     if (document.querySelector('[role=dialog][aria-modal=true]')) return false; // the user is in a dialog
     const more = document.querySelector(MORE_OPTIONS);
@@ -51,12 +56,34 @@ const studio = (() => {
       if (audioTab?.getAttribute('aria-selected') === 'false') audioTab.click();
       const toggle = await waitFor(() => [...dialog.querySelectorAll('[role=tabpanel] [role=switch]')]
         .find((s) => STUDIO_LABEL.test(s.getAttribute('aria-label'))));
-      const changed = toggle ? change(toggle) : false;
+      const changed = toggle ? await change(toggle) : false;
       dialog.querySelector('[data-mdc-dialog-action="close"]')?.click();
       return changed;
     } finally {
       show();
     }
+  }
+
+  // Flips the switch if needed and resolves to true once Meet shows it in the wanted state.
+  const turn = (on) => async (toggle) => {
+    const wanted = String(on);
+    if (toggle.getAttribute('aria-checked') !== wanted) toggle.click();
+    return Boolean(await waitFor(() => toggle.getAttribute('aria-checked') === wanted, 1000));
+  };
+
+  function toast(text) {
+    document.getElementById(TOAST_ID)?.remove();
+    const el = document.createElement('div');
+    el.id = TOAST_ID;
+    el.setAttribute('role', 'alert');
+    el.textContent = text;
+    el.style.cssText = `position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+      z-index: 2147483647; max-width: min(480px, calc(100vw - 32px)); padding: 12px 16px;
+      border-radius: 8px; background: #fff; color: #202124; font: 14px/1.4 system-ui, sans-serif;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, .3); cursor: pointer;`;
+    el.addEventListener('click', () => el.remove());
+    document.body.append(el);
+    setTimeout(() => el.remove(), 8000);
   }
 
   function run(task) {
@@ -68,12 +95,9 @@ const studio = (() => {
   function suspend() {
     clearTimeout(restoreTimer);
     return run(async () => {
-      if (switchedOff) return;
-      switchedOff = await withSwitch((toggle) => {
-        if (toggle.getAttribute('aria-checked') !== 'true') return false;
-        toggle.click();
-        return true;
-      });
+      restorePending = true;
+      if (isOff) return;
+      isOff = await withSwitch(turn(false));
     });
   }
 
@@ -81,12 +105,20 @@ const studio = (() => {
   function release() {
     clearTimeout(restoreTimer);
     restoreTimer = setTimeout(() => run(async () => {
-      if (!switchedOff) return;
-      await withSwitch((toggle) => {
-        if (toggle.getAttribute('aria-checked') === 'false') toggle.click();
-        return true;
-      });
-      switchedOff = false;
+      if (!restorePending) return;
+      const attempt = () => withSwitch(turn(true)).catch(() => false);
+      // A first failure is often the user being in a Meet dialog, or Meet still rendering.
+      let on = await attempt();
+      if (!on) {
+        await wait(RETRY_DELAY);
+        on = await attempt();
+      }
+      restorePending = false;
+      isOff = false;
+      if (!on) {
+        toast("Meet Soundboard n'a pas pu réactiver le Son studio. "
+          + "Réactivez-le dans Plus d'options → Paramètres → Audio.");
+      }
     }), RESTORE_DELAY);
   }
 
