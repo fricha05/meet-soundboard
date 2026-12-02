@@ -60,8 +60,13 @@ async function refreshStatus() {
 }
 
 // A name can start with its own emoji ("🔔 Ding"); it becomes the tile's picture.
+// Covers flags, keycaps, skin tones and ZWJ sequences, so any emoji from the palette is recognised.
+const EMOJI_PREFIX = new RegExp('^(\\p{Regional_Indicator}{2}|[#*0-9]\\uFE0F?\\u20E3'
+  + '|\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier}|[\\u{E0020}-\\u{E007F}])*'
+  + '(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier})*)*)\\s*(.*)$', 'u');
+
 function splitName(name) {
-  const match = /^(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)\s*(.*)$/u.exec(name);
+  const match = EMOJI_PREFIX.exec(name);
   return match && match[2] ? { emoji: match[1], label: match[2] } : { emoji: '🎵', label: name };
 }
 
@@ -149,13 +154,44 @@ function toggleLevel(tile, sound, chip) {
 }
 
 // Swaps the name for a text field. Enter or leaving the field saves, Escape cancels,
-// and an empty name brings back the original one.
+// and an empty name brings back the original one. The emoji becomes a button that opens the palette.
 function startRename(tile, name, sound) {
   const input = el('input', 'rename');
   input.value = sound.name;
   input.placeholder = sound.defaultName;
   tile.classList.add('editing');
   name.replaceWith(input);
+
+  const emoji = el('button', 'emoji pick', tile.querySelector('.emoji').textContent);
+  emoji.title = "Changer l'emoji";
+  tile.querySelector('.emoji').replaceWith(emoji);
+  const showEmoji = () => {
+    emoji.textContent = splitName(input.value.trim() || sound.defaultName).emoji;
+  };
+  input.addEventListener('input', showEmoji);
+
+  let picking = false;
+  // Keeps the text field focused, so the click does not count as leaving it and save too early.
+  emoji.addEventListener('mousedown', (event) => event.preventDefault());
+  const stopPicking = () => {
+    picking = false;
+    input.focus();
+  };
+  emoji.addEventListener('click', () => {
+    if (picking) return;
+    picking = true;
+    emojiPicker.open({
+      onPick: (chosen) => {
+        input.value = `${chosen} ${splitName(input.value.trim() || sound.defaultName).label}`;
+        showEmoji();
+      },
+      onClose: stopPicking,
+    }).catch((error) => {
+      console.warn('[Meet Soundboard] emoji palette', error);
+      stopPicking();
+    });
+  });
+
   input.focus();
   input.select();
 
@@ -180,7 +216,9 @@ function startRename(tile, name, sound) {
       finish(false);
     }
   });
-  input.addEventListener('blur', () => finish(true));
+  input.addEventListener('blur', () => {
+    if (!picking) finish(true);
+  });
 }
 
 function addTile() {

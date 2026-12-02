@@ -121,6 +121,39 @@
     .switch input:checked + span::after { transform: translateX(14px); }
     .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+    button.emoji.pick { position: relative; align-self: flex-start; margin: -3px; padding: 2px; border: 1px dashed var(--accent); border-radius: 7px; background: var(--accent-soft); cursor: pointer; pointer-events: auto; }
+    button.emoji.pick:hover { border-style: solid; }
+
+    .picker [hidden] { display: none; }
+    .picker-backdrop { position: fixed; inset: 0; z-index: 10; background: #0003; }
+    .picker { position: absolute; inset: 8px; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 32px #0003; overflow: hidden; }
+    .picker button { border: 0; background: none; cursor: pointer; }
+    .picker-head { display: flex; gap: 6px; padding: 8px 8px 6px; }
+    .picker-head input { flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--fg); font: inherit; outline: none; }
+    .picker-head input:focus { border-color: var(--accent); }
+    .picker-tone { width: 32px; height: 32px; border-radius: 8px; font-size: 18px; }
+    .picker-tone:hover, .picker-tones button:hover { background: var(--surface-2); }
+    .picker-tones { display: flex; justify-content: flex-end; gap: 2px; padding: 0 8px 6px; }
+    .picker-tones button { width: 30px; height: 30px; border-radius: 7px; font-size: 18px; }
+    .picker-tabs { display: flex; padding: 0 6px; border-bottom: 1px solid var(--border); }
+    .picker-tabs button { flex: 1; height: 30px; border-bottom: 2px solid transparent; font-size: 16px; filter: grayscale(1); opacity: .6; }
+    .picker-tabs button:hover, .picker-tabs button.active { filter: none; opacity: 1; }
+    .picker-tabs button.active { border-bottom-color: var(--accent); }
+    .picker-tabs.searching button { opacity: .35; }
+    .picker-body { flex: 1; min-height: 0; padding: 0 6px 6px; overflow-y: auto; }
+    .picker-body h3 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 8px 4px 4px; font-size: 11px; font-weight: 600; color: var(--muted); background: var(--surface); }
+    .picker-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); padding-top: 6px; }
+    section .picker-grid { padding-top: 0; }
+    .picker-grid button, .picker-variants button { position: relative; height: 36px; padding: 0; border-radius: 7px; font-size: 22px; line-height: 1; }
+    .picker-grid button:hover, .picker-grid button:focus-visible, .picker-variants button:hover { background: var(--surface-2); outline: none; }
+    .picker-grid button.first { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+    .picker-grid button.more::after { content: ''; position: absolute; right: 3px; bottom: 3px; border: 3px solid transparent; border-right-color: var(--muted); border-bottom-color: var(--muted); opacity: .6; }
+    .picker-empty { margin: 24px 0; color: var(--muted); text-align: center; }
+    .picker-foot { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 10px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+    .picker-foot-emoji { font-size: 20px; }
+    .picker-foot-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); font-weight: 550; }
+    .picker-variants { position: absolute; z-index: 2; display: grid; grid-template-columns: repeat(6, 36px); max-height: 168px; padding: 4px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: 0 4px 16px #0003; }
+
     .hint { margin-top: 10px; font-size: 11px; color: var(--muted); text-align: center; }
     kbd { padding: 0 4px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; font: 600 10px system-ui, sans-serif; background: var(--surface); }
   </style>
@@ -178,6 +211,7 @@
   <div class="hint">Dans Meet : <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>…<kbd>9</kbd> pour jouer, <kbd>0</kbd> pour couper</div>
 
   <script src="../shared/settings.js"></script>
+  <script src="emoji-picker.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
