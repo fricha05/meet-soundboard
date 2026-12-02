@@ -14,6 +14,8 @@ const studio = (() => {
   let isOff = false;
   let restorePending = false;
   let restoreTimer = null;
+  let soundsStarted = 0;
+  let skipRetryWait = () => {};
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const icon = (el) => el.querySelector('i')?.textContent.trim();
@@ -92,8 +94,11 @@ const studio = (() => {
   }
 
   // Resolves once Studio sound is off, so the sound that follows is not filtered.
+  // A restore in progress gives way to it: no retry, no toast, and this sound restores it in turn.
   function suspend() {
     clearTimeout(restoreTimer);
+    soundsStarted++;
+    skipRetryWait();
     return run(async () => {
       restorePending = true;
       if (isOff) return;
@@ -106,15 +111,24 @@ const studio = (() => {
     clearTimeout(restoreTimer);
     restoreTimer = setTimeout(() => run(async () => {
       if (!restorePending) return;
-      const attempt = () => withSwitch(turn(true)).catch(() => false);
+      const startedBefore = soundsStarted;
+      const superseded = () => soundsStarted !== startedBefore;
+      // Checked again right before the click, so a sound started meanwhile does not get filtered.
+      const attempt = () => withSwitch((toggle) => !superseded() && turn(true)(toggle)).catch(() => false);
       // A first failure is often the user being in a Meet dialog, or Meet still rendering.
       let on = await attempt();
-      if (!on) {
-        await wait(RETRY_DELAY);
-        on = await attempt();
+      if (!on && !superseded()) {
+        await new Promise((resolve) => {
+          skipRetryWait = resolve;
+          setTimeout(resolve, RETRY_DELAY);
+        });
+        skipRetryWait = () => {};
+        if (!superseded()) on = await attempt();
       }
-      restorePending = false;
+      // Off is not certain after a failure: let the next suspend look at the switch itself.
       isOff = false;
+      if (superseded()) return;
+      restorePending = false;
       if (!on) {
         toast("Meet Soundboard n'a pas pu réactiver le Son studio. "
           + "Réactivez-le dans Plus d'options → Paramètres → Audio.");
