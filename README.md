@@ -31,7 +31,7 @@ Chrome 111 or later is required.
 - **Ajouter un son**, the last tile, imports your own mp3, wav or ogg files.
 - Hover a tile to change its own volume (0 to 200 %), rename it or delete it. A name that starts with an emoji, like `😱 FAAAH`, uses that emoji as the tile picture.
 - **M'entendre aussi** plays the sounds in your own headphones as well.
-- **Couper le Son studio pendant les sons** turns Meet's Studio sound off just before a sound plays and back on once the last one ends. Studio sound filters out anything that isn't speech, applause included.
+- **Couper le Son studio pendant les sons** turns Meet's Studio sound off just before a sound plays and always turns it back on once the last one ends, even if it was off before. If that fails twice in a row, a message in Meet says so. Studio sound filters out anything that isn't speech, applause included.
 
 ## How it works
 
