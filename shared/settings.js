@@ -15,7 +15,7 @@ const BUILTIN_SOUNDS = [
 // `studioOff` switches Meet's Studio sound off while sounds play, then always back on (see content/studio.js).
 // `emojiTone` is the skin tone last chosen in the emoji palette, 0 (yellow) to 5.
 const DEFAULT_SETTINGS = {
-  volume: 0.8, monitor: true, studioOff: false, debug: false, sounds: [], names: {}, volumes: {}, emojiTone: 0,
+  volume: 0.8, monitor: true, studioOff: true, debug: false, sounds: [], names: {}, volumes: {}, emojiTone: 0,
 };
 
 function soundVolume(settings, id) {

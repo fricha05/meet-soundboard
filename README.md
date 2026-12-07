@@ -32,7 +32,7 @@ Chrome 111 or later is required.
 - Hover a tile to change its own volume (0 to 200 %), rename it or delete it. A name that starts with an emoji, like `😱 FAAAH`, uses that emoji as the tile picture.
 - While renaming, click the emoji to open the palette: every emoji of the latest macOS (Emoji 17.0), in the macOS categories. The search understands French and English keywords and forgives typos (`music`, `musique` or `msuic` all find 🎵, 📻, 🎧…), and **Entrée** picks the first result. ✋ sets the skin tone, and right-clicking an emoji marked ◢ lists all its variants, two-tone ones included.
 - **M'entendre aussi** plays the sounds in your own headphones as well.
-- **Couper le Son studio pendant les sons** turns Meet's Studio sound off just before a sound plays and always turns it back on once the last one ends, even if it was off before. If that fails twice in a row, a message in Meet says so. Studio sound filters out anything that isn't speech, applause included.
+- **Couper le Son studio pendant les sons** (on by default) turns Meet's Studio sound off just before a sound plays and always turns it back on once the last one ends, even if it was off before. If that fails twice in a row, a message in Meet says so. Studio sound filters out anything that isn't speech, applause included.
 
 ## How it works
 
